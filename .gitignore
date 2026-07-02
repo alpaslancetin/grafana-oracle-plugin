@@ -46,4 +46,7 @@ ci/
 .idea
 
 .eslintcache
-package/
+
+# Keep the distributable zip in GitHub while ignoring the expanded package copy.
+package/*
+!package/*.zip
