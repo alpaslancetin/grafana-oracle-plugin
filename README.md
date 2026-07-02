@@ -1,5 +1,13 @@
 # Oracle Data Source for Grafana
 
+![Grafana 12.3+](https://img.shields.io/badge/Grafana-12.3%2B-F46800?logo=grafana&logoColor=white)
+![Oracle](https://img.shields.io/badge/Oracle-Database-C74634?logo=oracle&logoColor=white)
+![Backend](https://img.shields.io/badge/Backend-Go-00ADD8?logo=go&logoColor=white)
+![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-3178C6?logo=typescript&logoColor=white)
+![License](https://img.shields.io/badge/License-Apache--2.0-green)
+
+**Author:** Alpaslan Çetin
+
 `custom-oracle-datasource`, Grafana için Oracle Database'e güvenli ve kontrollü şekilde bağlanan,
 Go backend'li ve React/TypeScript arayüzlü bir datasource pluginidir.
 
@@ -7,6 +15,29 @@ Pluginin temel hedefi basit: Grafana dashboard'ları Oracle veritabanını yorma
 Bu yüzden sorgu doğrulama, Oracle tarafında satır limiti, kısa timeout, sınırlı connection pool,
 eş zamanlı sorgu kontrolü, isteğe bağlı kısa süreli cache ve güvenli macro genişletme varsayılan
 olarak gelir.
+
+## Görsel Önizleme
+
+**Datasource listesi ve Oracle ikonu**
+
+![Oracle datasource list](docs/screenshots/datasource-list.png)
+
+**Bağlantı, güvenlik limitleri ve connection pool ayarları**
+
+![Oracle datasource settings](docs/screenshots/datasource-settings.png)
+
+**Query editor, time filter macro ve Oracle yük koruma uyarısı**
+
+![Oracle query editor](docs/screenshots/query-editor.png)
+
+## Öne Çıkanlar
+
+- Oracle Instant Client gerektirmez; backend saf Go `go-ora` sürücüsüyle çalışır.
+- Sorgular yalnızca kullanıcı **Run/Refresh** yaptığında çalışır; editor yazarken Oracle'a istek gitmez.
+- Password Grafana `secureJsonData` içinde saklanır; SQL text, bind value ve credential loglanmaz.
+- `$__timeFilter(column)` macro'su bind variable üretir; tarih aralığı string olarak SQL'e gömülmez.
+- Varsayılan timeout, row limit, concurrency ve pool limitleri Oracle yükünü kontrollü tutar.
+- Kısa TTL cache, duplicate in-flight query merge ve fail-fast concurrency guard içerir.
 
 ## Hızlı Kurulum
 

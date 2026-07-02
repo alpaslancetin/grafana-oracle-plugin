@@ -10,7 +10,7 @@
   "info": {
     "description": "Read-only Oracle data source with strict query, connection-pool and row-limit protections to keep database load low.",
     "author": {
-      "name": "Custom"
+      "name": "Alpaslan Çetin"
     },
     "keywords": ["datasource", "oracle", "sql"],
     "logos": {

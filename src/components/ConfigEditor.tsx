@@ -18,8 +18,9 @@ const connectionTypes: Array<ComboboxOption<ConnectionType>> = [
   { label: 'SID', value: 'sid' },
 ];
 
-const LABEL_WIDTH = 28;
-const INPUT_WIDTH = 40;
+const CONNECTION_LABEL_WIDTH = 18;
+const WIDE_LABEL_WIDTH = 18;
+const INPUT_WIDTH = 28;
 
 export function ConfigEditor(props: Props) {
   const { onOptionsChange, options } = props;
@@ -59,7 +60,7 @@ export function ConfigEditor(props: Props) {
   return (
     <>
       <FieldSet label="Connection">
-        <InlineField label="Host" labelWidth={LABEL_WIDTH} required interactive tooltip="Oracle server hostname or IP">
+        <InlineField label="Host" labelWidth={CONNECTION_LABEL_WIDTH} required interactive tooltip="Oracle server hostname or IP">
           <Input
             id="oracle-host"
             value={jsonData.host ?? ''}
@@ -68,7 +69,7 @@ export function ConfigEditor(props: Props) {
             onChange={(e: ChangeEvent<HTMLInputElement>) => updateJson({ host: e.target.value })}
           />
         </InlineField>
-        <InlineField label="Port" labelWidth={LABEL_WIDTH} tooltip="Default 1521">
+        <InlineField label="Port" labelWidth={CONNECTION_LABEL_WIDTH} tooltip="Default 1521">
           <Input
             id="oracle-port"
             type="number"
@@ -77,7 +78,7 @@ export function ConfigEditor(props: Props) {
             onChange={numberHandler('port', 65535)}
           />
         </InlineField>
-        <InlineField label="Connect using" labelWidth={LABEL_WIDTH}>
+        <InlineField label="Connect using" labelWidth={CONNECTION_LABEL_WIDTH}>
           <Combobox
             id="oracle-connection-type"
             options={connectionTypes}
@@ -87,7 +88,7 @@ export function ConfigEditor(props: Props) {
           />
         </InlineField>
         {connectionType === 'service' ? (
-          <InlineField label="Service Name" labelWidth={LABEL_WIDTH} required>
+          <InlineField label="Service Name" labelWidth={CONNECTION_LABEL_WIDTH} required>
             <Input
               id="oracle-service-name"
               value={jsonData.serviceName ?? ''}
@@ -97,7 +98,7 @@ export function ConfigEditor(props: Props) {
             />
           </InlineField>
         ) : (
-          <InlineField label="SID" labelWidth={LABEL_WIDTH} required>
+          <InlineField label="SID" labelWidth={CONNECTION_LABEL_WIDTH} required>
             <Input
               id="oracle-sid"
               value={jsonData.sid ?? ''}
@@ -109,7 +110,7 @@ export function ConfigEditor(props: Props) {
         )}
         <InlineField
           label="Username"
-          labelWidth={LABEL_WIDTH}
+          labelWidth={CONNECTION_LABEL_WIDTH}
           required
           interactive
           tooltip="Use a dedicated READ-ONLY Oracle user with access limited to the tables you need"
@@ -122,7 +123,7 @@ export function ConfigEditor(props: Props) {
             onChange={(e: ChangeEvent<HTMLInputElement>) => updateJson({ user: e.target.value })}
           />
         </InlineField>
-        <InlineField label="Password" labelWidth={LABEL_WIDTH} required tooltip="Stored encrypted; never sent back to the browser">
+        <InlineField label="Password" labelWidth={CONNECTION_LABEL_WIDTH} required tooltip="Stored encrypted; never sent back to the browser">
           <SecretInput
             id="oracle-password"
             isConfigured={!!secureJsonFields?.password}
@@ -136,8 +137,8 @@ export function ConfigEditor(props: Props) {
 
       <FieldSet label="Query protection">
         <InlineField
-          label="Query timeout (seconds)"
-          labelWidth={LABEL_WIDTH}
+          label="Query timeout (s)"
+          labelWidth={WIDE_LABEL_WIDTH}
           tooltip={`Default 30, maximum ${MAX_QUERY_TIMEOUT_SECONDS}. Queries are cancelled on the Oracle side when the timeout elapses.`}
         >
           <Input
@@ -150,8 +151,8 @@ export function ConfigEditor(props: Props) {
           />
         </InlineField>
         <InlineField
-          label="Default row limit"
-          labelWidth={LABEL_WIDTH}
+          label="Row limit"
+          labelWidth={WIDE_LABEL_WIDTH}
           tooltip={`Default 1000. Applied on the Oracle side when a query has no limit. Hard maximum ${MAX_ROW_LIMIT}.`}
         >
           <Input
@@ -164,8 +165,8 @@ export function ConfigEditor(props: Props) {
           />
         </InlineField>
         <InlineField
-          label="Max concurrent queries"
-          labelWidth={LABEL_WIDTH}
+          label="Max concurrency"
+          labelWidth={WIDE_LABEL_WIDTH}
           tooltip="Default 4. Above this limit queries fail fast instead of queueing, protecting Oracle from load spikes."
         >
           <Input
@@ -178,8 +179,8 @@ export function ConfigEditor(props: Props) {
           />
         </InlineField>
         <InlineField
-          label="Min query interval (seconds)"
-          labelWidth={LABEL_WIDTH}
+          label="Min interval (s)"
+          labelWidth={WIDE_LABEL_WIDTH}
           tooltip="Default 5. A warning is shown when the same query runs more often than this (e.g. dashboard refresh set too low)."
         >
           <Input
@@ -195,8 +196,8 @@ export function ConfigEditor(props: Props) {
 
       <FieldSet label="Connection pool">
         <InlineField
-          label="Max open connections"
-          labelWidth={LABEL_WIDTH}
+          label="Max open conns"
+          labelWidth={WIDE_LABEL_WIDTH}
           tooltip={`Default 5, maximum ${MAX_OPEN_CONNS}. Keep this low — every open connection consumes Oracle server resources.`}
         >
           <Input
@@ -208,7 +209,7 @@ export function ConfigEditor(props: Props) {
             onChange={numberHandler('maxOpenConns', MAX_OPEN_CONNS)}
           />
         </InlineField>
-        <InlineField label="Max idle connections" labelWidth={LABEL_WIDTH} tooltip="Default 2">
+        <InlineField label="Max idle conns" labelWidth={WIDE_LABEL_WIDTH} tooltip="Default 2">
           <Input
             id="oracle-max-idle"
             type="number"
@@ -218,7 +219,7 @@ export function ConfigEditor(props: Props) {
             onChange={numberHandler('maxIdleConns', MAX_OPEN_CONNS)}
           />
         </InlineField>
-        <InlineField label="Connection lifetime (minutes)" labelWidth={LABEL_WIDTH} tooltip="Default 15">
+        <InlineField label="Lifetime (min)" labelWidth={WIDE_LABEL_WIDTH} tooltip="Default 15">
           <Input
             id="oracle-conn-lifetime"
             type="number"
@@ -228,7 +229,7 @@ export function ConfigEditor(props: Props) {
             onChange={numberHandler('connMaxLifetimeMinutes', 120)}
           />
         </InlineField>
-        <InlineField label="Connection idle timeout (minutes)" labelWidth={LABEL_WIDTH} tooltip="Default 5">
+        <InlineField label="Idle timeout (min)" labelWidth={WIDE_LABEL_WIDTH} tooltip="Default 5">
           <Input
             id="oracle-conn-idle"
             type="number"
@@ -242,8 +243,8 @@ export function ConfigEditor(props: Props) {
 
       <FieldSet label="Query cache (optional)">
         <InlineField
-          label="Enable short-lived cache"
-          labelWidth={LABEL_WIDTH}
+          label="Short-lived cache"
+          labelWidth={WIDE_LABEL_WIDTH}
           tooltip="Serves identical queries from memory for a few seconds to absorb refresh storms. Disabled by default."
         >
           <InlineSwitch
@@ -253,8 +254,8 @@ export function ConfigEditor(props: Props) {
           />
         </InlineField>
         <InlineField
-          label="Cache TTL (seconds)"
-          labelWidth={LABEL_WIDTH}
+          label="Cache TTL (s)"
+          labelWidth={WIDE_LABEL_WIDTH}
           tooltip={`Default 10, maximum ${MAX_CACHE_TTL_SECONDS}`}
         >
           <Input

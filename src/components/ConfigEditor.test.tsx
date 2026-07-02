@@ -39,10 +39,10 @@ describe('ConfigEditor', () => {
     expect(screen.getByLabelText(/Port/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Username/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Query timeout/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Default row limit/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Max concurrent queries/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Max open connections/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Enable short-lived cache/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Row limit/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Max concurrency/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Max open conns/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Short-lived cache/)).toBeInTheDocument();
   });
 
   it('stores host in jsonData', () => {
@@ -75,7 +75,7 @@ describe('ConfigEditor', () => {
   it('clamps max open connections to 20', () => {
     const props = makeProps();
     render(<ConfigEditor {...props} />);
-    fireEvent.change(screen.getByLabelText(/Max open connections/), { target: { value: '500' } });
+    fireEvent.change(screen.getByLabelText(/Max open conns/), { target: { value: '500' } });
     expect(props.onOptionsChange).toHaveBeenCalledWith(
       expect.objectContaining({ jsonData: expect.objectContaining({ maxOpenConns: 20 }) })
     );
@@ -84,7 +84,7 @@ describe('ConfigEditor', () => {
   it('clamps default row limit to 10000', () => {
     const props = makeProps();
     render(<ConfigEditor {...props} />);
-    fireEvent.change(screen.getByLabelText(/Default row limit/), { target: { value: '99999' } });
+    fireEvent.change(screen.getByLabelText(/Row limit/), { target: { value: '99999' } });
     expect(props.onOptionsChange).toHaveBeenCalledWith(
       expect.objectContaining({ jsonData: expect.objectContaining({ defaultRowLimit: 10000 }) })
     );
