@@ -1,0 +1,68 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "custom-oracle-datasource", "uid": "${DS_ORACLE}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 10 } }, "overrides": [] },
+      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "timeseries",
+          "timeColumn": "SAMPLE_TIME",
+          "metricColumn": "METRIC_NAME",
+          "rowLimit": 5000,
+          "rawSql": "SELECT sample_time, metric_name, value FROM app_metrics WHERE $__timeFilter(sample_time) ORDER BY sample_time"
+        }
+      ],
+      "title": "Application metrics (time series)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "custom-oracle-datasource", "uid": "${DS_ORACLE}" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 0 },
+      "id": 2,
+      "options": { "showHeader": true },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rowLimit": 100,
+          "rawSql": "SELECT status, COUNT(*) AS cnt FROM app_events WHERE $__timeFilter(created_at) GROUP BY status ORDER BY cnt DESC"
+        }
+      ],
+      "title": "Event counts by status (table)",
+      "type": "table"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": ["oracle", "example"],
+  "templating": {
+    "list": [
+      {
+        "name": "DS_ORACLE",
+        "type": "datasource",
+        "query": "custom-oracle-datasource",
+        "current": {},
+        "hide": 0
+      }
+    ]
+  },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {
+    "refresh_intervals": ["30s", "1m", "5m", "15m", "30m", "1h"]
+  },
+  "timezone": "browser",
+  "title": "Oracle Datasource Example",
+  "uid": "oracle-example",
+  "version": 1
+}

@@ -1,0 +1,29 @@
+apiVersion: 1
+
+datasources:
+  - name: 'Oracle'
+    type: 'custom-oracle-datasource'
+    access: proxy
+    isDefault: false
+    orgId: 1
+    version: 1
+    editable: true
+    jsonData:
+      host: '${ORACLE_HOST}'
+      port: 1521
+      connectionType: 'service'
+      serviceName: '${ORACLE_SERVICE}'
+      user: '${ORACLE_USER}'
+      # Conservative defaults — raise only after checking Oracle load.
+      queryTimeoutSeconds: 30
+      maxOpenConns: 5
+      maxIdleConns: 2
+      connMaxLifetimeMinutes: 15
+      connMaxIdleMinutes: 5
+      maxConcurrentQueries: 4
+      defaultRowLimit: 1000
+      minQueryIntervalSeconds: 5
+      cacheEnabled: false
+      cacheTTLSeconds: 10
+    secureJsonData:
+      password: '${ORACLE_PASSWORD}'
