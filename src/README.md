@@ -35,3 +35,21 @@ ORDER  BY sample_time
 ```
 
 Set format to **Time series**, time column `SAMPLE_TIME`, metric column `METRIC_NAME`.
+
+## Time column behavior
+
+The plugin does not add a time column and does not parse text dates automatically.
+Column types come from Oracle metadata:
+
+- `DATE` and `TIMESTAMP*` columns become Grafana time fields.
+- `VARCHAR2`, `CHAR`, `CLOB`, `RAW`, and other non-date types stay text fields.
+- Table format does not require a time column and returns every selected column.
+- Time series format requires the configured time column to exist in the result and to be
+  `DATE`/`TIMESTAMP*`; a text timestamp column returns a validation error.
+- Extra columns are not dropped. For clean time series panels, select only the needed
+  time, metric, and value columns.
+
+If a timestamp is stored as text, prefer an Oracle view, generated column, or
+function-based index that exposes a real `DATE`/`TIMESTAMP`. A query can use
+`TO_TIMESTAMP(...) >= $__timeFrom()` and `<= $__timeTo()`, but that can bypass a normal
+index unless Oracle has a matching function-based index.

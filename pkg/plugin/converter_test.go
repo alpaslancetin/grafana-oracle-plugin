@@ -192,6 +192,23 @@ func TestToTimeSeriesRequiresTimeColumn(t *testing.T) {
 	}
 }
 
+func TestToTimeSeriesRejectsVarcharTimeColumn(t *testing.T) {
+	ts := "2026-01-01 00:00:00"
+	val := 1.0
+	frame := data.NewFrame("A",
+		data.NewField("TS_TEXT", nil, []*string{&ts}),
+		data.NewField("VAL", nil, []*float64{&val}),
+	)
+
+	_, err := toTimeSeries(frame, "TS_TEXT", "")
+	if err == nil {
+		t.Fatal("VARCHAR time column must be rejected")
+	}
+	if !strings.Contains(err.Error(), "not a DATE/TIMESTAMP") {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
 func TestToTimeSeriesMovesTimeFirst(t *testing.T) {
 	frame := makeTableFrame(4, false)
 	out, err := toTimeSeries(frame, "ts", "") // case-insensitive
@@ -200,6 +217,28 @@ func TestToTimeSeriesMovesTimeFirst(t *testing.T) {
 	}
 	if out.Fields[0].Name != "TS" {
 		t.Errorf("time field must be first, got %s", out.Fields[0].Name)
+	}
+}
+
+func TestToTimeSeriesKeepsExtraColumnsWithoutMetric(t *testing.T) {
+	ts := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	val := 1.0
+	status := "ok"
+	frame := data.NewFrame("A",
+		data.NewField("VAL", nil, []*float64{&val}),
+		data.NewField("TS", nil, []*time.Time{&ts}),
+		data.NewField("STATUS", nil, []*string{&status}),
+	)
+
+	out, err := toTimeSeries(frame, "TS", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(out.Fields) != 3 {
+		t.Fatalf("extra columns must not be dropped, got %d fields", len(out.Fields))
+	}
+	if out.Fields[0].Name != "TS" || out.Fields[1].Name != "VAL" || out.Fields[2].Name != "STATUS" {
+		t.Fatalf("unexpected field order: %s, %s, %s", out.Fields[0].Name, out.Fields[1].Name, out.Fields[2].Name)
 	}
 }
 
