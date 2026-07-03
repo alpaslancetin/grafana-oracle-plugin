@@ -271,6 +271,42 @@ Desteklenen macro'lar:
 
 Zaman değerleri string interpolation ile eklenmez; Oracle bind variable olarak gönderilir.
 
+### Time column davranisi
+
+Plugin Oracle sonucuna yeni bir time kolonu eklemez ve `VARCHAR2` tarih metnini otomatik
+parse etmez. Kolon tipi Oracle metadata'sindan okunur; `DATE` ve `TIMESTAMP*` kolonlari
+Grafana time field olur, `VARCHAR2`/`CHAR`/`CLOB` kolonlari text field olarak kalir.
+
+| Durum | Davranis |
+| --- | --- |
+| Format `Table` | Time column zorunlu degildir; secilen tum kolonlar kendi tipleriyle tablo olarak doner. |
+| Format `Time series`, time column bos | Sorgu `time series format requires a time column` hatasi alir. |
+| Time column sonucu yok | Sorgu `time column "<kolon>" not found in query result` hatasi alir. |
+| Time column `VARCHAR2`/`CHAR` | Sorgu `column "<kolon>" is not a DATE/TIMESTAMP column` hatasi alir. Plugin string'i date'e cevirmeye calismaz. |
+| Time column `DATE` veya `TIMESTAMP*` | Kolon Grafana time field olarak kullanilir ve gerekirse ilk siraya tasinir. |
+| Time column sirali degil | Plugin fallback olarak sonucu time alanina gore siralar; yine de performans icin SQL'de `ORDER BY` kullanin. |
+| Time column `NULL` satirlar iceriyor | Plugin satiri reddetmez; Grafana panelinde beklenmeyen gorunum olmamasi icin `WHERE time_col IS NOT NULL` onerilir. |
+| Ek kolonlar var | Plugin kolon dusurmez. Table modda hepsi gorunur; time series modda numeric kolonlar seri/value alani olarak kalir, text kolonlar da frame icinde kalir. Temiz grafik icin sadece gereken time/metric/value kolonlarini secin. |
+| Metric column verildi | Metric column text tipinde olmalidir. Grafana SDK long-to-wide donusumu yapar; ekstra text/numeric kolonlar seri sayisini veya label setini buyutebilecegi icin bilincli secilmelidir. |
+
+`VARCHAR2` tarih alani ile calismak zorundaysaniz en saglikli yol Oracle tarafinda gercek
+`DATE`/`TIMESTAMP` ureten bir view, generated column veya function-based index kullanmaktir.
+Gecici sorgu ornegi:
+
+```sql
+SELECT TO_TIMESTAMP(ts_text, 'YYYY-MM-DD HH24:MI:SS') AS sample_time,
+       metric_name,
+       value
+FROM   app_metrics_text
+WHERE  TO_TIMESTAMP(ts_text, 'YYYY-MM-DD HH24:MI:SS') >= $__timeFrom()
+AND    TO_TIMESTAMP(ts_text, 'YYYY-MM-DD HH24:MI:SS') <= $__timeTo()
+ORDER  BY sample_time
+```
+
+Bu durumda query editor'da `Time column` degeri `SAMPLE_TIME` olmalidir. Ancak fonksiyonla
+filtrelemek normal index'i kullanmayabilir; demo ve uretim icin indexed `DATE`/`TIMESTAMP`
+kolonu tercih edin.
+
 ## Güvenlik ve Yük Koruması
 
 - Yalnızca `SELECT` ve `WITH` sorguları kabul edilir.

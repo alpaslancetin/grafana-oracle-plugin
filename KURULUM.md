@@ -185,6 +185,11 @@ Sorgu yalnızca **Run/Refresh** butonuna bastığınızda çalışır; yazarken 
 Kurallar (plugin zorlar): sadece `SELECT`/`WITH`; `;` ve çoklu statement yasak; satır
 limiti yoksa otomatik `FETCH FIRST 1000 ROWS ONLY` eklenir (tavan 10.000).
 
+Time series için `Time column` mutlaka sorgu sonucunda bulunan gerçek Oracle `DATE` veya
+`TIMESTAMP` kolonu olmalıdır. `VARCHAR2` içinde tutulan tarih otomatik çevrilmez; table
+formatında text olarak görünür, time series formatında ise hata verir. Ek kolonlar
+otomatik silinmez; temiz grafik için time/metric/value dışında gereksiz kolon seçmeyin.
+
 ---
 
 ## 9. Güncelleme ve kaldırma
