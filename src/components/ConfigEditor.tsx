@@ -243,7 +243,7 @@ export function ConfigEditor(props: Props) {
 
       <FieldSet label="Query cache (optional)">
         <InlineField
-          label="Short-lived cache"
+          label="Enable cache"
           labelWidth={WIDE_LABEL_WIDTH}
           tooltip="Serves identical queries from memory for a few seconds to absorb refresh storms. Disabled by default."
         >

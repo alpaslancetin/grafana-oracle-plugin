@@ -42,7 +42,7 @@ describe('ConfigEditor', () => {
     expect(screen.getByLabelText(/Row limit/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Max concurrency/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Max open conns/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Short-lived cache/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Enable cache/)).toBeInTheDocument();
   });
 
   it('stores host in jsonData', () => {
