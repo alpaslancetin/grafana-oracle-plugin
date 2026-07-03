@@ -19,7 +19,11 @@ func mockRowsDB(t testing.TB) (*sql.DB, sqlmock.Sqlmock) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { db.Close() })
+	t.Cleanup(func() {
+		if err := db.Close(); err != nil {
+			t.Errorf("close mock db: %v", err)
+		}
+	})
 	return db, mock
 }
 
@@ -29,7 +33,11 @@ func queryFrame(t testing.TB, db *sql.DB, rowLimit int) (*data.Frame, bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rows.Close()
+	defer func() {
+		if err := rows.Close(); err != nil {
+			t.Errorf("close rows: %v", err)
+		}
+	}()
 	frame, truncated, err := rowsToFrame(rows, rowLimit, "A")
 	if err != nil {
 		t.Fatal(err)
@@ -143,7 +151,9 @@ func TestRowsToFrameClosesRows(t *testing.T) {
 	if _, _, err := rowsToFrame(rows, 10, "A"); err != nil {
 		t.Fatal(err)
 	}
-	rows.Close()
+	if err := rows.Close(); err != nil {
+		t.Errorf("close rows: %v", err)
+	}
 	if err := mock.ExpectationsWereMet(); err != nil {
 		t.Errorf("rows not closed / expectations not met: %v", err)
 	}
@@ -282,8 +292,12 @@ func benchmarkConversion(b *testing.B, rowCount int) {
 		}
 
 		b.StopTimer()
-		rows.Close()
-		db.Close()
+		if err := rows.Close(); err != nil {
+			b.Fatal(err)
+		}
+		if err := db.Close(); err != nil {
+			b.Fatal(err)
+		}
 		b.StartTimer()
 	}
 }

@@ -242,7 +242,11 @@ func (d *Datasource) execute(ctx context.Context, sqlText string, binds []interf
 		}
 		return d.failResponse(err, start, refID)
 	}
-	defer rows.Close() // always release the connection back to the pool
+	defer func() {
+		if err := rows.Close(); err != nil {
+			d.logger.Warn("failed to close rows", "error", err)
+		}
+	}() // always release the connection back to the pool
 
 	frame, truncated, err := rowsToFrame(rows, rowLimit, refID)
 	if err != nil {

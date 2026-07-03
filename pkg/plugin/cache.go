@@ -102,9 +102,9 @@ func (c *queryCache) len() int {
 // or logged in clear form alongside identifiers.
 func queryKey(dsUID, sqlText, format string, rowLimit int, from, to time.Time, binds []interface{}) string {
 	h := sha256.New()
-	fmt.Fprintf(h, "%s|%s|%s|%d|%d|%d|", dsUID, sqlText, format, rowLimit, from.UnixNano(), to.UnixNano())
+	_, _ = fmt.Fprintf(h, "%s|%s|%s|%d|%d|%d|", dsUID, sqlText, format, rowLimit, from.UnixNano(), to.UnixNano())
 	for _, b := range binds {
-		fmt.Fprintf(h, "%v|", b)
+		_, _ = fmt.Fprintf(h, "%v|", b)
 	}
 	return hex.EncodeToString(h.Sum(nil))
 }
