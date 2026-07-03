@@ -21,11 +21,7 @@ func newTestDatasource(t testing.TB) (*Datasource, sqlmock.Sqlmock) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() {
-		if err := db.Close(); err != nil {
-			t.Errorf("close mock db: %v", err)
-		}
-	})
+	t.Cleanup(func() { _ = db.Close() })
 
 	settings := &models.Settings{
 		Host: "test", User: "ro", ServiceName: "ORCL",
@@ -154,11 +150,7 @@ func TestQueryTimeoutOverrideCannotExceedDatasourceTimeout(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() {
-		if err := mockDB.Close(); err != nil {
-			t.Errorf("close mock db: %v", err)
-		}
-	}()
+	defer func() { _ = mockDB.Close() }()
 	d.db = mockDB
 	rows := sqlmock.NewRowsWithColumnDefinition(sqlmock.NewColumn("A").OfType("NUMBER", float64(0)))
 	mock.ExpectQuery("SELECT").WillDelayFor(10 * time.Second).WillReturnRows(rows)

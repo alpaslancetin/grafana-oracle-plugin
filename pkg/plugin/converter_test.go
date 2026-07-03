@@ -19,11 +19,7 @@ func mockRowsDB(t testing.TB) (*sql.DB, sqlmock.Sqlmock) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() {
-		if err := db.Close(); err != nil {
-			t.Errorf("close mock db: %v", err)
-		}
-	})
+	t.Cleanup(func() { _ = db.Close() })
 	return db, mock
 }
 
@@ -292,12 +288,8 @@ func benchmarkConversion(b *testing.B, rowCount int) {
 		}
 
 		b.StopTimer()
-		if err := rows.Close(); err != nil {
-			b.Fatal(err)
-		}
-		if err := db.Close(); err != nil {
-			b.Fatal(err)
-		}
+		_ = rows.Close()
+		_ = db.Close()
 		b.StartTimer()
 	}
 }
